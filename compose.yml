@@ -1,0 +1,26 @@
+services:
+  scaleguru:
+    build: .
+    container_name: scaleguru
+    labels:
+      - "traefik.enable=true"
+
+        # HTTPS Router
+      - "traefik.http.routers.scaleguru-secure.rule=Host(`scaleguru.jorgesintes.xyz`)"
+      - "traefik.http.routers.scaleguru-secure.entrypoints=https"
+      - "traefik.http.routers.scaleguru-secure.tls.certresolver=letsencrypt"
+        # HTTP Router for Redirect
+      - "traefik.http.routers.scaleguru.rule=Host(`scaleguru.jorgesintes.xyz`)"
+      - "traefik.http.routers.scaleguru.entrypoints=http"
+      - "traefik.http.routers.scaleguru.middlewares=redirect-to-https"
+
+      # Middleware Definition
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true"
+    networks:
+      - traefik
+    restart: always
+
+networks:
+  traefik:
+    external: true
